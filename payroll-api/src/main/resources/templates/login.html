@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Connexion')}"></head>
+<body class="login-page">
+  <main class="login-box">
+    <h1>Gestion de la paie</h1>
+    <p class="muted">Connectez-vous pour accéder à vos dossiers.</p>
+    <p th:if="${param.error}" class="flash error">Identifiants invalides.</p>
+    <p th:if="${param.logout}" class="flash ok">Vous êtes déconnecté.</p>
+    <form th:action="@{/login}" method="post">
+      <label>Nom d'utilisateur
+        <input type="text" name="username" autofocus required>
+      </label>
+      <label>Mot de passe
+        <input type="password" name="password" required>
+      </label>
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+    <!-- Aide de démonstration : à retirer avant toute vraie mise en service -->
+    <p class="hint">Comptes de démonstration : hr, it_manager, accounting, fatou, admin
+      (mot de passe : Passw0rd!)</p>
+  </main>
+</body>
+</html>

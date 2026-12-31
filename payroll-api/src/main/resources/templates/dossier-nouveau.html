@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nouveau dossier')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    <p><a th:href="@{/dossiers}">&larr; Retour aux dossiers</a></p>
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1>Nouveau dossier de paie</h1>
+    <p class="muted">Un seul dossier est possible par employé et par mois.</p>
+
+    <form class="block-form panel" th:action="@{/dossiers}" method="post">
+      <label>Employé
+        <select name="employeeId" required>
+          <option value="" disabled selected>Choisir un employé</option>
+          <th:block th:each="e : ${employees}">
+            <option th:if="${e.active}" th:value="${e.id}"
+                    th:text="${e.employeeNumber + ' - ' + e.firstName + ' ' + e.lastName + ' (' + e.department + ')'}">Employé</option>
+          </th:block>
+        </select>
+      </label>
+      <label>Période
+        <input type="month" name="period" required>
+      </label>
+      <div class="buttons">
+        <button class="btn" type="submit">Créer le dossier</button>
+        <a class="btn secondary" th:href="@{/dossiers}">Annuler</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

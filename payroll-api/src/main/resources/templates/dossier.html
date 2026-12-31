@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dossier')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    <p><a th:href="@{/dossiers}">&larr; Retour aux dossiers</a></p>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <h1>Dossier n° <span th:text="${file.id}">1</span>
+      <span th:class="'badge s-' + ${file.status}" th:text="#{${'status.' + file.status}}">Statut</span>
+    </h1>
+
+    <section class="panel">
+      <dl class="info-grid">
+        <div><dt>Employé</dt><dd th:text="${file.employeeName}">Employé</dd></div>
+        <div><dt>Période</dt><dd th:text="${file.period}">2026-09</dd></div>
+        <div><dt>Créé le</dt><dd th:text="${#temporals.format(file.createdAt, 'dd/MM/yyyy HH:mm')}">Date</dd></div>
+        <div><dt>Transféré le</dt>
+          <dd th:text="${file.transferredAt != null} ? ${#temporals.format(file.transferredAt, 'dd/MM/yyyy HH:mm')} : '-'">-</dd></div>
+        <div><dt>Référence paie</dt>
+          <dd th:text="${file.externalReference != null} ? ${file.externalReference} : '-'">-</dd></div>
+      </dl>
+    </section>
+
+    <!-- ===================== Actions selon le rôle et le statut ===================== -->
+    <section class="panel" th:if="${actions.submit() or actions.consolidate() or actions.reopen()}">
+      <h2>Actions RH</h2>
+      <div class="actions">
+        <form th:if="${actions.submit()}" th:action="@{/dossiers/{id}/soumission(id=${file.id})}" method="post">
+          <button class="btn" type="submit">Soumettre au responsable</button>
+        </form>
+        <form th:if="${actions.consolidate()}" th:action="@{/dossiers/{id}/consolidation(id=${file.id})}" method="post">
+          <button class="btn" type="submit">Consolider et transmettre à la comptabilité</button>
+        </form>
+        <form th:if="${actions.reopen()}" th:action="@{/dossiers/{id}/reouverture(id=${file.id})}" method="post">
+          <button class="btn secondary" type="submit">Rouvrir le dossier</button>
+        </form>
+      </div>
+      <p class="hint-text" th:if="${actions.submit()}">
+        Ajoutez au moins un élément variable avant de soumettre le dossier.</p>
+      <p class="hint-text" th:if="${actions.consolidate()}">
+        La consolidation n'est possible qu'une fois le dossier validé par le responsable.</p>
+    </section>
+
+    <section class="panel" th:if="${actions.managerReview()}">
+      <h2>Validation du responsable</h2>
+      <p class="hint-text">Traitez d'abord chaque élément ci-dessous, puis validez ou rejetez le dossier.
+        Un rejet exige un motif.</p>
+      <form class="block-form" th:action="@{/dossiers/{id}/validation(id=${file.id})}" method="post">
+        <textarea name="comment" placeholder="Motif (obligatoire en cas de rejet)"></textarea>
+        <div class="buttons">
+          <button class="btn" type="submit" name="decision" value="APPROVED">Valider le dossier</button>
+          <button class="btn danger" type="submit" name="decision" value="REJECTED">Rejeter le dossier</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" th:if="${actions.accountingValidate()}">
+      <h2>Validation de la comptabilité</h2>
+      <p class="hint-text">L'approbation lance automatiquement le transfert vers le système de paie.</p>
+      <form class="block-form" th:action="@{/dossiers/{id}/validation(id=${file.id})}" method="post">
+        <textarea name="comment" placeholder="Commentaire (obligatoire en cas de rejet)"></textarea>
+        <div class="buttons">
+          <button class="btn" type="submit" name="decision" value="APPROVED">Approuver et transférer</button>
+          <button class="btn danger" type="submit" name="decision" value="REJECTED">Rejeter</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" th:if="${actions.retryTransfer()}">
+      <h2>Transfert vers le système de paie</h2>
+      <p class="hint-text">Le dossier est validé mais n'a pas encore été transféré.</p>
+      <form th:action="@{/dossiers/{id}/transfert(id=${file.id})}" method="post">
+        <button class="btn" type="submit">Lancer / relancer le transfert</button>
+      </form>
+    </section>
+
+    <!-- ===================== Éléments variables ===================== -->
+    <h2>Éléments variables</h2>
+    <p class="muted" th:if="${items.isEmpty()}">Aucun élément saisi pour ce dossier.</p>
+    <table th:unless="${items.isEmpty()}">
+      <thead>
+        <tr>
+          <th>Type</th><th>Valeur</th><th>Nature</th><th>Date</th><th>Statut</th>
+          <th th:if="${actions.managerReview()}">Décision</th>
+          <th th:if="${actions.editItems()}">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="i : ${items}">
+          <td th:text="#{${'item.' + i.type}}">Type</td>
+          <td th:text="${i.amountOrDuration}">0</td>
+          <td th:text="${i.type.name() == 'OVERTIME' or i.type.name() == 'ABSENCE'} ? 'durée' : 'montant (FCFA)'">montant</td>
+          <td th:text="${#temporals.format(i.date, 'dd/MM/yyyy')}">Date</td>
+          <td><span th:class="'badge s-' + ${i.status}" th:text="#{${'itemstatus.' + i.status}}">Statut</span></td>
+          <td th:if="${actions.managerReview()}">
+            <form th:if="${i.status.name() == 'PENDING'}" class="inline-form"
+                  th:action="@{/dossiers/{id}/elements/{itemId}/statut(id=${file.id}, itemId=${i.id})}" method="post">
+              <input type="text" name="comment" placeholder="Commentaire (facultatif)">
+              <button class="btn small" type="submit" name="status" value="APPROVED">Approuver</button>
+              <button class="btn small danger" type="submit" name="status" value="REJECTED">Rejeter</button>
+            </form>
+          </td>
+          <td th:if="${actions.editItems()}">
+            <div class="inline-form">
+              <a class="btn small secondary"
+                 th:href="@{/dossiers/{id}/elements/{itemId}/modifier(id=${file.id}, itemId=${i.id})}">Modifier</a>
+              <form th:action="@{/dossiers/{id}/elements/{itemId}/suppression(id=${file.id}, itemId=${i.id})}"
+                    method="post" onsubmit="return confirm('Supprimer cet élément ?');">
+                <button class="btn small danger" type="submit">Supprimer</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <!-- ===================== Signaler une anomalie et ajouter un élément ===================== -->
+   <section class="panel" th:if="${actions.reportAnomaly()}">
+      <h2>Signaler une anomalie</h2>
+      <p class="hint-text">Une erreur sur ce dossier ? RH sera prévenu et pourra le rouvrir pour correction
+        (sauf s'il est déjà transféré).</p>
+      <form class="block-form" th:action="@{/anomalies}" method="post">
+        <input type="hidden" name="payrollFileId" th:value="${file.id}">
+        <textarea name="comment" required maxlength="1000" placeholder="Décrivez l'anomalie"></textarea>
+        <div class="buttons">
+          <button class="btn" type="submit">Signaler l'anomalie</button>
+        </div>
+      </form>
+    </section>
+
+<!-- ===================== Ajouter un élément variable ===================== -->
+    <section class="panel" th:if="${actions.editItems()}">
+      <h2>Ajouter un élément variable</h2>
+      <p class="hint-text">Heures supplémentaires et absences : saisissez une durée (heures ou jours).
+        Primes, retenues et acomptes : saisissez un montant en FCFA. La date doit être dans le mois du dossier.</p>
+      <form class="form-grid" th:action="@{/dossiers/{id}/elements(id=${file.id})}" method="post">
+        <label>Type
+          <select name="type" required>
+            <option th:each="t : ${types}" th:value="${t}" th:text="#{${'item.' + t}}">Type</option>
+          </select>
+        </label>
+        <label>Valeur
+          <input type="number" name="amountOrDuration" min="0" step="0.01" required>
+        </label>
+        <label>Date
+          <input type="date" name="date" th:value="${file.period + '-01'}" required>
+        </label>
+        <button class="btn" type="submit">Ajouter</button>
+      </form>
+    </section>
+
+    <!-- ===================== Historique des validations ===================== -->
+    <h2>Historique des validations</h2>
+    <p class="muted" th:if="${history.isEmpty()}">Aucune décision enregistrée pour le moment.</p>
+    <table th:unless="${history.isEmpty()}">
+      <thead>
+        <tr><th>Date</th><th>Niveau</th><th>Décision</th><th>Par</th><th>Commentaire</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="v : ${history}">
+          <td th:text="${#temporals.format(v.validatedAt, 'dd/MM/yyyy HH:mm')}">Date</td>
+          <td th:text="#{${'level.' + v.level}}">Niveau</td>
+          <td><span th:class="'badge s-' + ${v.decision}" th:text="#{${'decision.' + v.decision}}">Décision</span></td>
+          <td th:text="${v.userName}">Nom</td>
+          <td th:text="${v.comment != null} ? ${v.comment} : '-'">-</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

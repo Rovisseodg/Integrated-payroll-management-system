@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dossiers')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    
+    <div class="toolbar">
+      <h1>Dossiers de paie</h1>
+      <a class="btn" th:if="${me.role.name() == 'HR'}" th:href="@{/dossiers/nouveau}">Nouveau dossier</a>
+    </div>
+
+    <form class="filters" method="get" th:action="@{/dossiers}">
+      <label>Période
+        <input type="month" name="period" th:value="${period}">
+      </label>
+      <label>Statut
+        <select name="status">
+          <option value="">Tous</option>
+          <option th:each="s : ${statuses}" th:value="${s}"
+                  th:text="#{${'status.' + s}}" th:selected="${s == status}">Statut</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">Filtrer</button>
+      <a class="btn secondary" th:href="@{/dossiers}">Réinitialiser</a>
+    </form>
+
+    <p class="muted" th:if="${files.isEmpty()}">Aucun dossier ne correspond.</p>
+    <table th:unless="${files.isEmpty()}">
+      <thead>
+        <tr><th>N°</th><th>Employé</th><th>Période</th><th>Statut</th><th>Créé le</th><th>Référence paie</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="f : ${files}">
+          <td><a th:href="@{/dossiers/{id}(id=${f.id})}" th:text="${f.id}">1</a></td>
+          <td th:text="${f.employeeName}">Employé</td>
+          <td th:text="${f.period}">2026-09</td>
+          <td><span th:class="'badge s-' + ${f.status}" th:text="#{${'status.' + f.status}}">Statut</span></td>
+          <td th:text="${#temporals.format(f.createdAt, 'dd/MM/yyyy HH:mm')}">Date</td>
+          <td th:text="${f.externalReference != null} ? ${f.externalReference} : '-'">-</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

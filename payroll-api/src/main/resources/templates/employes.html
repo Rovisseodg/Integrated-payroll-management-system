@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Employés')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="toolbar">
+      <h1>Employés</h1>
+      <a class="btn" th:href="@{/employes/nouveau}">Nouvel employé</a>
+    </div>
+
+    <form class="filters" method="get" th:action="@{/employes}">
+      <label>Recherche
+        <input type="text" name="q" th:value="${q}" placeholder="Matricule, nom, e-mail">
+      </label>
+      <label>État
+        <select name="active">
+          <option value="all" th:selected="${active == 'all'}">Tous</option>
+          <option value="true" th:selected="${active == 'true'}">Actifs</option>
+          <option value="false" th:selected="${active == 'false'}">Désactivés</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">Filtrer</button>
+      <a class="btn secondary" th:href="@{/employes}">Réinitialiser</a>
+    </form>
+
+    <p class="muted" th:if="${employees.isEmpty()}">Aucun employé ne correspond.</p>
+    <table th:unless="${employees.isEmpty()}">
+      <thead>
+        <tr><th>Matricule</th><th>Nom</th><th>E-mail</th><th>Département</th><th>Fonction</th>
+            <th>Salaire de base (FCFA)</th><th>État</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="e : ${employees}">
+          <td th:text="${e.employeeNumber}">EMP-0001</td>
+          <td th:text="${e.lastName + ' ' + e.firstName}">Nom</td>
+          <td th:text="${e.email}">mail</td>
+          <td th:text="${e.department}">Département</td>
+          <td th:text="${e.jobTitle != null} ? ${e.jobTitle} : '-'">Fonction</td>
+          <td th:text="${e.baseSalary}">0</td>
+          <td><span th:class="'badge ' + (${e.active} ? 's-ACTIVE' : 's-INACTIVE')"
+                    th:text="${e.active} ? 'Actif' : 'Désactivé'">Actif</span></td>
+          <td>
+            <div class="cell-actions">
+              <a class="btn small secondary" th:href="@{/employes/{id}/modifier(id=${e.id})}">Modifier</a>
+              <form th:if="${e.active}" th:action="@{/employes/{id}/desactivation(id=${e.id})}" method="post"
+                    onsubmit="return confirm('Désactiver cet employé ? Il ne pourra plus se connecter.');">
+                <button class="btn small danger" type="submit">Désactiver</button>
+              </form>
+              <form th:unless="${e.active}" th:action="@{/employes/{id}/activation(id=${e.id})}" method="post">
+                <button class="btn small" type="submit">Réactiver</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

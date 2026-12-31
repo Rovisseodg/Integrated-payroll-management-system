@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Départements')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1>Départements</h1>
+
+    <section class="panel">
+      <h2>Nouveau département</h2>
+      <form class="inline-form" th:action="@{/admin/departements}" method="post">
+        <input type="text" name="name" maxlength="100" placeholder="Nom du département" required>
+        <button class="btn" type="submit">Créer</button>
+      </form>
+    </section>
+
+    <table>
+      <thead><tr><th>N°</th><th>Nom</th><th>Employés</th><th>Renommer</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="d : ${departments}">
+          <td th:text="${d.id}">1</td>
+          <td th:text="${d.name}">Nom</td>
+          <td th:text="${d.employeeCount}">0</td>
+          <td>
+            <form class="inline-form" th:action="@{/admin/departements/{id}/renommer(id=${d.id})}" method="post">
+              <input type="text" name="name" maxlength="100" th:value="${d.name}" required>
+              <button class="btn small secondary" type="submit">Renommer</button>
+            </form>
+          </td>
+          <td>
+            <form th:action="@{/admin/departements/{id}/suppression(id=${d.id})}" method="post"
+                  onsubmit="return confirm('Supprimer ce département ?');">
+              <button class="btn small danger" type="submit" th:disabled="${d.employeeCount > 0}"
+                      th:title="${d.employeeCount > 0} ? 'Ce département contient des employés' : 'Supprimer'">Supprimer</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

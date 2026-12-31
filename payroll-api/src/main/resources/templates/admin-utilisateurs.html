@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Comptes')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1>Comptes utilisateurs</h1>
+
+    <section class="panel">
+      <h2>Nouveau compte</h2>
+      <p class="hint-text">Chaque compte (sauf Administrateur) est lié à un employé actif qui n'a pas encore de compte.
+        Le mot de passe doit contenir au moins 8 caractères.</p>
+      <form class="form-grid" th:action="@{/admin/utilisateurs}" method="post">
+        <label>Nom d'utilisateur
+          <input type="text" name="username" minlength="3" maxlength="50" required>
+        </label>
+        <label>Mot de passe
+          <input type="password" name="password" minlength="8" maxlength="72" required autocomplete="new-password">
+        </label>
+        <label>Rôle
+          <select name="role" required>
+            <option th:each="r : ${roles}" th:value="${r}" th:text="#{${'role.' + r}}">Rôle</option>
+          </select>
+        </label>
+        <label>Employé
+          <select name="employeeId">
+            <option value="">Aucun (Administrateur seulement)</option>
+            <option th:each="e : ${freeEmployees}" th:value="${e.id}"
+                    th:text="${e.employeeNumber + ' - ' + e.firstName + ' ' + e.lastName}">Employé</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">Créer le compte</button>
+      </form>
+    </section>
+
+    <table>
+      <thead>
+        <tr><th>N°</th><th>Utilisateur</th><th>Employé lié</th><th>Rôle</th>
+            <th>Changer le rôle</th><th>Réinitialiser le mot de passe</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${accounts}">
+          <td th:text="${a.id}">1</td>
+          <td th:text="${a.username}">utilisateur</td>
+          <td>
+            <span th:text="${a.employeeName}">Employé</span>
+            <span th:unless="${a.employeeActive}" class="badge s-INACTIVE">Désactivé</span>
+          </td>
+          <td th:text="#{${'role.' + a.role}}">Rôle</td>
+          <td>
+            <form th:if="${a.id != me.id}" class="inline-form"
+                  th:action="@{/admin/utilisateurs/{id}/role(id=${a.id})}" method="post">
+              <select name="role">
+                <option th:each="r : ${roles}" th:value="${r}" th:text="#{${'role.' + r}}"
+                        th:selected="${r == a.role}">Rôle</option>
+              </select>
+              <button class="btn small secondary" type="submit">Modifier</button>
+            </form>
+            <span th:if="${a.id == me.id}" class="hint-text">Votre compte</span>
+          </td>
+          <td>
+            <form class="inline-form" th:action="@{/admin/utilisateurs/{id}/mot-de-passe(id=${a.id})}" method="post">
+              <input type="password" name="password" minlength="8" maxlength="72"
+                     placeholder="Nouveau mot de passe" required autocomplete="new-password">
+              <button class="btn small secondary" type="submit">Réinitialiser</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

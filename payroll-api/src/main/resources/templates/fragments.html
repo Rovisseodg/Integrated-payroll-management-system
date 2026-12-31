@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' - Gestion de la paie'">Gestion de la paie</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav th:fragment="navbar" class="navbar">
+  <a class="brand" th:href="@{/}">Gestion de la paie</a>
+  <div class="links">
+    <a th:href="@{/}">Tableau de bord</a>
+    <a th:href="@{/dossiers}">Dossiers</a>
+    <a th:if="${me.role.name() == 'HR' or me.role.name() == 'EMPLOYEE'}" th:href="@{/anomalies}"
+       th:text="${me.role.name() == 'HR'} ? 'Anomalies' : 'Mes anomalies'">Anomalies</a>
+    <a th:if="${me.role.name() == 'HR' or me.role.name() == 'ADMIN'}" th:href="@{/employes}">Employés</a>
+    <th:block th:if="${me.role.name() == 'ADMIN'}">
+      <a th:href="@{/admin/departements}">Départements</a>
+      <a th:href="@{/admin/utilisateurs}">Comptes</a>
+      <a th:href="@{/admin/audit}">Audit</a>
+    </th:block>
+    <a th:href="@{/notifications}">Notifications<span class="nav-badge" th:if="${unread > 0}" th:text="${unread}">0</span></a>
+  </div>
+  <div class="user">
+    <span th:text="${me.displayName}">Nom</span>
+    <span class="role" th:text="#{${'role.' + me.role}}">Rôle</span>
+    <form th:action="@{/logout}" method="post">
+      <button class="link-button" type="submit">Déconnexion</button>
+    </form>
+  </div>
+</nav>
+
+<div th:fragment="flash">
+  <p th:if="${ok}" class="flash ok" th:text="${ok}">Message</p>
+  <p th:if="${error}" class="flash error" th:text="${error}">Erreur</p>
+</div>
+</body>
+</html>

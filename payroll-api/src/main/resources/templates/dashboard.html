@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Tableau de bord')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    <h1>Bonjour <span th:text="${me.displayName}">Nom</span></h1>
+    <p class="muted">
+      <span th:text="${total}">0</span> dossier(s) visible(s) pour votre profil
+      · <span th:text="${unread}">0</span> notification(s) non lue(s)
+    </p>
+    <section class="cards">
+      <a class="card" th:each="s : ${statuses}" th:href="@{/dossiers(status=${s})}">
+        <span class="count" th:text="${counts.getOrDefault(s, 0L)}">0</span>
+        <span th:class="'badge s-' + ${s}" th:text="#{${'status.' + s}}">Statut</span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

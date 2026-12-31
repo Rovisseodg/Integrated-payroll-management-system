@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Anomalies')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1 th:text="${isHr} ? 'Anomalies signalées' : 'Mes anomalies'">Anomalies</h1>
+    <p class="muted" th:unless="${isHr}">
+      Pour signaler une anomalie, ouvrez le dossier concerné dans « Dossiers ».</p>
+
+    <form th:if="${isHr}" class="filters" method="get" th:action="@{/anomalies}">
+      <label>Statut
+        <select name="status">
+          <option value="">Toutes</option>
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="#{${'anomaly.' + s}}"
+                  th:selected="${s == status}">Statut</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">Filtrer</button>
+      <a class="btn secondary" th:href="@{/anomalies}">Réinitialiser</a>
+    </form>
+
+    <p class="muted" th:if="${anomalies.isEmpty()}">Aucune anomalie.</p>
+    <table th:unless="${anomalies.isEmpty()}">
+      <thead>
+        <tr><th>N°</th><th>Dossier</th><th th:if="${isHr}">Employé</th><th>Commentaire</th>
+            <th>Signalée le</th><th>Statut</th><th th:if="${isHr}"></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${anomalies}">
+          <td th:text="${a.id}">1</td>
+          <td><a th:href="@{/dossiers/{id}(id=${a.payrollFileId})}"
+                 th:text="'n° ' + ${a.payrollFileId} + ' (' + ${a.period} + ')'">Dossier</a></td>
+          <td th:if="${isHr}" th:text="${a.employeeName}">Employé</td>
+          <td th:text="${a.comment}">Commentaire</td>
+          <td th:text="${#temporals.format(a.createdAt, 'dd/MM/yyyy HH:mm')}">Date</td>
+          <td><span th:class="'badge s-' + ${a.status}" th:text="#{${'anomaly.' + a.status}}">Statut</span></td>
+          <td th:if="${isHr}">
+            <form th:if="${a.status.name() == 'OPEN'}" th:action="@{/anomalies/{id}/resolution(id=${a.id})}" method="post">
+              <button class="btn small" type="submit">Marquer comme résolue</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

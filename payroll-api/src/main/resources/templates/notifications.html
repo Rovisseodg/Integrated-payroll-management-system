@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Notifications')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="toolbar">
+      <h1>Notifications</h1>
+      <form th:if="${unread > 0}" th:action="@{/notifications/lecture-toutes}" method="post">
+        <button class="btn secondary" type="submit">Tout marquer comme lu</button>
+      </form>
+    </div>
+
+    <div class="tabs">
+      <a th:href="@{/notifications}" th:classappend="${!unreadOnly} ? 'active'">Toutes</a>
+      <a th:href="@{/notifications(unreadOnly=true)}" th:classappend="${unreadOnly} ? 'active'">Non lues</a>
+    </div>
+
+    <p class="muted" th:if="${notifications.isEmpty()}">Aucune notification.</p>
+    <table th:unless="${notifications.isEmpty()}">
+      <thead><tr><th>Date</th><th>Message</th><th>Dossier</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="n : ${notifications}" th:classappend="${!n.read} ? 'unread'">
+          <td th:text="${#temporals.format(n.sentAt, 'dd/MM/yyyy HH:mm')}">Date</td>
+          <td th:text="${n.message}">Message</td>
+          <td>
+            <a th:if="${n.payrollFileId != null}" th:href="@{/dossiers/{id}(id=${n.payrollFileId})}"
+               th:text="'n° ' + ${n.payrollFileId}">n° 1</a>
+          </td>
+          <td>
+            <form th:unless="${n.read}" th:action="@{/notifications/{id}/lecture(id=${n.id}, unreadOnly=${unreadOnly})}"
+                  method="post">
+              <button class="btn small secondary" type="submit">Marquer comme lue</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Employé')}"></head>
+<body>
+  <nav th:replace="~{fragments :: navbar}"></nav>
+  <main class="container">
+    <p><a th:href="@{/employes}">&larr; Retour aux employés</a></p>
+    <div th:replace="~{fragments :: flash}"></div>
+    <h1 th:text="${editId == null} ? 'Nouvel employé' : 'Modifier l\'employé'">Employé</h1>
+
+    <form class="block-form panel"
+          th:action="${editId == null} ? @{/employes} : @{/employes/{id}/modifier(id=${editId})}" method="post">
+      <label>Matricule
+        <input type="text" name="employeeNumber" maxlength="20" th:value="${form?.employeeNumber}" required>
+      </label>
+      <label>Nom
+        <input type="text" name="lastName" maxlength="100" th:value="${form?.lastName}" required>
+      </label>
+      <label>Prénom
+        <input type="text" name="firstName" maxlength="100" th:value="${form?.firstName}" required>
+      </label>
+      <label>E-mail
+        <input type="email" name="email" maxlength="150" th:value="${form?.email}" required>
+      </label>
+      <label>Département
+        <select name="departmentId" required>
+          <option value="" disabled th:selected="${form?.departmentId == null}">Choisir un département</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"
+                  th:selected="${form?.departmentId == d.id}">Département</option>
+        </select>
+      </label>
+      <label>Fonction
+        <input type="text" name="jobTitle" maxlength="100" th:value="${form?.jobTitle}">
+      </label>
+      <label>Salaire de base (FCFA)
+        <input type="number" name="baseSalary" min="0" step="0.01" th:value="${form?.baseSalary}" required>
+      </label>
+      <div class="buttons">
+        <button class="btn" type="submit">Enregistrer</button>
+        <a class="btn secondary" th:href="@{/employes}">Annuler</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>
